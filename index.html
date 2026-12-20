@@ -125,18 +125,15 @@
             <small id="syncStatus">പോയിന്റ് ടേബിൾ • ഫിക്സ്ചർ • ലൈവ് സ്കോർ • ഗോൾ മിനിറ്റ്</small>
           </div>
         </div>
-        <div class="form-row" style="margin:0;">
-          <button onclick="exportJSON()">Export JSON</button>
-          <button onclick="document.getElementById('importFile').click()">Import JSON</button>
-          <input id="importFile" type="file" accept=".json" class="hidden" onchange="importJSON(event)" />
-          <button class="danger" onclick="resetDemo()">Reset Demo</button>
+        <div id="adminLockBar" class="form-row hidden" style="margin:0;">
+          <button onclick="lockAdmin()">അഡ്മിൻ ലോക്ക് ചെയ്യുക</button>
         </div>
       </div>
       <nav>
         <button class="active" data-tab="standings" onclick="switchTab('standings')">പോയിന്റ് ടേബിൾ</button>
         <button data-tab="fixtures" onclick="switchTab('fixtures')">ഫിക്സ്ചർ & സ്കോർ</button>
         <button data-tab="scorers" onclick="switchTab('scorers')">ടോപ്പ് സ്കോറർമാർ</button>
-        <button data-tab="admin" onclick="switchTab('admin')">അഡ്മിൻ പാനൽ</button>
+        <button id="adminTabBtn" class="hidden" data-tab="admin" onclick="switchTab('admin')">അഡ്മിൻ പാനൽ</button>
       </nav>
     </div>
   </header>
@@ -184,46 +181,64 @@
     </section>
 
     <section id="tab-admin" class="hidden">
-      <div class="grid-2">
-        <div class="card">
-          <h2>ടൂർണമെന്റ് പേര് മാറ്റുക</h2>
-          <div class="form-row">
-            <input id="titleInput" placeholder="ടൂർണമെന്റ് പേര്" style="flex:1;" />
-            <button class="primary" onclick="saveTitle()">സേവ്</button>
-          </div>
-
-          <h2 style="margin-top:18px;">പുതിയ ടീം ചേർക്കുക</h2>
-          <div class="form-row">
-            <input id="teamNameInput" placeholder="ടീം പേര്" style="flex:1;" />
-            <button class="primary" onclick="addTeam()">ചേർക്കുക</button>
-          </div>
-          <div id="teamsAdminList" class="muted"></div>
-        </div>
-
-        <div class="card">
-          <h2>പുതിയ മത്സരം / ഫിക്സ്ചർ ചേർക്കുക</h2>
-          <div class="form-row">
-            <select id="homeTeamSelect" style="flex:1;"></select>
-            <select id="awayTeamSelect" style="flex:1;"></select>
-          </div>
-          <div class="form-row">
-            <input id="matchDateInput" type="datetime-local" style="flex:1;" />
-            <input id="venueInput" placeholder="ഗ്രൗണ്ട് / വേദി" style="flex:1;" />
-          </div>
-          <div class="form-row">
-            <select id="statusSelect">
-              <option value="upcoming">Upcoming</option>
-              <option value="live">Live</option>
-              <option value="completed">Completed</option>
-            </select>
-            <button class="primary" onclick="addMatch()">മത്സരം ചേർക്കുക</button>
-          </div>
-        </div>
+      <div id="adminLockedNotice" class="card">
+        <h2>അഡ്മിൻ പാനൽ ലോക്ക് ചെയ്തിരിക്കുന്നു</h2>
+        <p class="muted">അഡ്മിൻ പാനൽ തുറക്കാൻ PIN നൽകുക.</p>
+        <button class="primary" onclick="promptAdminUnlock()">PIN നൽകി തുറക്കുക</button>
       </div>
 
-      <div class="card">
-        <h2>സ്കോർ, സ്റ്റാറ്റസ് & ഗോൾ മിനിറ്റ് മാനേജ് ചെയ്യുക</h2>
-        <div id="adminMatchesList"></div>
+      <div id="adminContent" class="hidden">
+        <div class="card">
+          <h2>ബാക്ക്അപ്പ് & റീസെറ്റ് (അഡ്മിന് മാത്രം)</h2>
+          <div class="form-row" style="margin:0;">
+            <button onclick="exportJSON()">Export JSON</button>
+            <button onclick="document.getElementById('importFile').click()">Import JSON</button>
+            <input id="importFile" type="file" accept=".json" class="hidden" onchange="importJSON(event)" />
+            <button class="danger" onclick="resetDemo()">Reset Demo</button>
+          </div>
+        </div>
+
+        <div class="grid-2">
+          <div class="card">
+            <h2>ടൂർണമെന്റ് പേര് മാറ്റുക</h2>
+            <div class="form-row">
+              <input id="titleInput" placeholder="ടൂർണമെന്റ് പേര്" style="flex:1;" />
+              <button class="primary" onclick="saveTitle()">സേവ്</button>
+            </div>
+
+            <h2 style="margin-top:18px;">പുതിയ ടീം ചേർക്കുക</h2>
+            <div class="form-row">
+              <input id="teamNameInput" placeholder="ടീം പേര്" style="flex:1;" />
+              <button class="primary" onclick="addTeam()">ചേർക്കുക</button>
+            </div>
+            <div id="teamsAdminList" class="muted"></div>
+          </div>
+
+          <div class="card">
+            <h2>പുതിയ മത്സരം / ഫിക്സ്ചർ ചേർക്കുക</h2>
+            <div class="form-row">
+              <select id="homeTeamSelect" style="flex:1;"></select>
+              <select id="awayTeamSelect" style="flex:1;"></select>
+            </div>
+            <div class="form-row">
+              <input id="matchDateInput" type="datetime-local" style="flex:1;" />
+              <input id="venueInput" placeholder="ഗ്രൗണ്ട് / വേദി" style="flex:1;" />
+            </div>
+            <div class="form-row">
+              <select id="statusSelect">
+                <option value="upcoming">Upcoming</option>
+                <option value="live">Live</option>
+                <option value="completed">Completed</option>
+              </select>
+              <button class="primary" onclick="addMatch()">മത്സരം ചേർക്കുക</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <h2>സ്കോർ, സ്റ്റാറ്റസ് & ഗോൾ മിനിറ്റ് മാനേജ് ചെയ്യുക</h2>
+          <div id="adminMatchesList"></div>
+        </div>
       </div>
     </section>
   </main>
@@ -237,17 +252,19 @@
       <div id="modalMeta" class="muted" style="margin-bottom:12px;"></div>
       <div id="modalGoals"></div>
 
-      <h3 style="margin:16px 0 8px; font-size:1rem;">പുതിയ ഗോൾ ചേർക്കുക</h3>
-      <div class="form-row">
-        <select id="goalTeamSelect"></select>
-        <input id="goalScorerInput" placeholder="കളിക്കാരന്റെ പേര്" style="flex:1;" />
-        <input id="goalMinuteInput" placeholder="മിനിറ്റ് (ഉദാ: 24 or 45+2)" style="width:140px;" />
-        <select id="goalTypeSelect">
-          <option value="GOAL">Goal</option>
-          <option value="PEN">Penalty (PEN)</option>
-          <option value="OG">Own Goal (OG)</option>
-        </select>
-        <button class="primary" onclick="addGoalToModal()">ഗോൾ ചേർക്കുക</button>
+      <div id="modalAdminControls" class="hidden">
+        <h3 style="margin:16px 0 8px; font-size:1rem;">പുതിയ ഗോൾ ചേർക്കുക</h3>
+        <div class="form-row">
+          <select id="goalTeamSelect"></select>
+          <input id="goalScorerInput" placeholder="കളിക്കാരന്റെ പേര്" style="flex:1;" />
+          <input id="goalMinuteInput" placeholder="മിനിറ്റ് (ഉദാ: 24 or 45+2)" style="width:140px;" />
+          <select id="goalTypeSelect">
+            <option value="GOAL">Goal</option>
+            <option value="PEN">Penalty (PEN)</option>
+            <option value="OG">Own Goal (OG)</option>
+          </select>
+          <button class="primary" onclick="addGoalToModal()">ഗോൾ ചേർക്കുക</button>
+        </div>
       </div>
     </div>
   </div>
@@ -255,9 +272,16 @@
   <script>
     const STORAGE_KEY = "kerala_football_league_v1";
     const FIREBASE_DB_URL = "https://mhes-football-league-default-rtdb.firebaseio.com";
+    const ADMIN_PIN = "2026"; // നിങ്ങളുടെ രഹസ്യ PIN ഇവിടെ മാറ്റുക
 
     let currentFilter = "all";
     let activeMatchId = null;
+    let adminUnlocked = false;
+
+    function isAdminEntryRequested() {
+      const params = new URLSearchParams(window.location.search);
+      return params.get("admin") === "1" || window.location.hash === "#admin";
+    }
 
     const DEFAULT_DATA = {
       title: "കേരള നാട്ടിലെ ഫുട്ബോൾ ലീഗ്",
@@ -281,6 +305,34 @@
     }
 
     let db = loadData();
+
+    function syncAdminUI() {
+      const showAdminTab = isAdminEntryRequested() || adminUnlocked;
+      document.getElementById("adminTabBtn").classList.toggle("hidden", !showAdminTab);
+      document.getElementById("adminLockedNotice").classList.toggle("hidden", adminUnlocked);
+      document.getElementById("adminContent").classList.toggle("hidden", !adminUnlocked);
+      document.getElementById("adminLockBar").classList.toggle("hidden", !adminUnlocked);
+      document.getElementById("modalAdminControls").classList.toggle("hidden", !adminUnlocked);
+    }
+
+    function promptAdminUnlock() {
+      const entered = prompt("അഡ്മിൻ PIN നൽകുക:");
+      if (entered === null) return false;
+      if (entered !== ADMIN_PIN) {
+        alert("തെറ്റായ PIN!");
+        return false;
+      }
+      adminUnlocked = true;
+      syncAdminUI();
+      renderAll();
+      return true;
+    }
+
+    function lockAdmin() {
+      adminUnlocked = false;
+      syncAdminUI();
+      switchTab("standings");
+    }
 
     async function pushCloudData() {
       if (!FIREBASE_DB_URL) return;
@@ -313,6 +365,7 @@
     }
 
     function saveData() {
+      if (!adminUnlocked) return;
       localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
       renderAll();
       pushCloudData();
@@ -370,6 +423,11 @@
     }
 
     function switchTab(tab) {
+      if (tab === "admin") {
+        if (!isAdminEntryRequested() && !adminUnlocked) return;
+        if (!adminUnlocked && !promptAdminUnlock()) return;
+      }
+      syncAdminUI();
       document.querySelectorAll("nav button").forEach(b => b.classList.toggle("active", b.dataset.tab === tab));
       for (const id of ["standings", "fixtures", "scorers", "admin"]) {
         document.getElementById("tab-" + id).classList.toggle("hidden", id !== tab);
@@ -418,7 +476,7 @@
               <div class="score-box">${m.status === "upcoming" ? "vs" : home + " - " + away}</div>
               <div class="team-r">${teamName(m.awayId)}</div>
             </div>
-            <div class="goals-list">${goalsText || "ഗോൾ വിവരങ്ങൾ ചേർക്കാൻ ഇവിടെ ക്ലിക്ക് ചെയ്യുക"}</div>
+            <div class="goals-list">${goalsText || "വിശദാംശങ്ങൾ കാണാൻ ഇവിടെ ക്ലിക്ക് ചെയ്യുക"}</div>
           </div>
         `;
       }).join("");
@@ -434,6 +492,7 @@
     }
 
     function renderAdmin() {
+      if (!adminUnlocked) return;
       document.getElementById("titleInput").value = db.title;
       document.getElementById("teamsAdminList").innerHTML =
         '<div style="margin-top:8px;">' +
@@ -475,6 +534,7 @@
     function renderAll() {
       document.getElementById("leagueTitle").textContent = db.title;
       document.title = db.title;
+      syncAdminUI();
       renderStandings();
       renderFixtures();
       renderScorers();
@@ -482,6 +542,7 @@
     }
 
     function saveTitle() {
+      if (!adminUnlocked) return;
       const val = document.getElementById("titleInput").value.trim();
       if (!val) return;
       db.title = val;
@@ -489,6 +550,7 @@
     }
 
     function addTeam() {
+      if (!adminUnlocked) return;
       const name = document.getElementById("teamNameInput").value.trim();
       if (!name) return;
       db.teams.push({ id: "t" + Date.now(), name });
@@ -497,6 +559,7 @@
     }
 
     function deleteTeam(teamId) {
+      if (!adminUnlocked) return;
       const usedInMatch = db.matches.some(m => m.homeId === teamId || m.awayId === teamId);
       if (usedInMatch) {
         alert("ഈ ടീമിന് മത്സരങ്ങൾ ഉള്ളതിനാൽ ആദ്യം ആ മത്സരങ്ങൾ ഡിലീറ്റ് ചെയ്യുക.");
@@ -507,6 +570,7 @@
     }
 
     function addMatch() {
+      if (!adminUnlocked) return;
       const homeId = document.getElementById("homeTeamSelect").value;
       const awayId = document.getElementById("awayTeamSelect").value;
       if (homeId === awayId) return alert("രണ്ട് വ്യത്യസ്ത ടീമുകൾ തിരഞ്ഞെടുക്കുക.");
@@ -523,6 +587,7 @@
     }
 
     function updateStatus(matchId, status) {
+      if (!adminUnlocked) return;
       const m = db.matches.find(x => x.id === matchId);
       if (!m) return;
       m.status = status;
@@ -530,6 +595,7 @@
     }
 
     function deleteMatch(matchId) {
+      if (!adminUnlocked) return;
       db.matches = db.matches.filter(x => x.id !== matchId);
       saveData();
     }
@@ -546,6 +612,7 @@
         <option value="${m.awayId}">${teamName(m.awayId)}</option>
       `;
       renderModalGoals(m);
+      syncAdminUI();
       document.getElementById("matchModal").classList.add("open");
     }
 
@@ -558,12 +625,13 @@
       el.innerHTML = m.goals.map(g => `
         <div class="goal-item">
           <span><strong>${g.minute}</strong> — ${g.player} (${teamName(g.teamId)}) <span class="badge">${g.type}</span></span>
-          <button class="danger" onclick="deleteGoal('${g.id}')">✕</button>
+          ${adminUnlocked ? `<button class="danger" onclick="deleteGoal('${g.id}')">✕</button>` : ""}
         </div>
       `).join("");
     }
 
     function addGoalToModal() {
+      if (!adminUnlocked) return;
       const m = db.matches.find(x => x.id === activeMatchId);
       if (!m) return;
       const player = document.getElementById("goalScorerInput").value.trim();
@@ -584,6 +652,7 @@
     }
 
     function deleteGoal(goalId) {
+      if (!adminUnlocked) return;
       const m = db.matches.find(x => x.id === activeMatchId);
       if (!m) return;
       m.goals = m.goals.filter(g => g.id !== goalId);
@@ -597,6 +666,7 @@
     }
 
     function exportJSON() {
+      if (!adminUnlocked) return;
       const blob = new Blob([JSON.stringify(db, null, 2)], { type: "application/json" });
       const a = document.createElement("a");
       a.href = URL.createObjectURL(blob);
@@ -605,6 +675,7 @@
     }
 
     function importJSON(e) {
+      if (!adminUnlocked) return;
       const file = e.target.files[0];
       if (!file) return;
       const reader = new FileReader();
@@ -620,6 +691,7 @@
     }
 
     function resetDemo() {
+      if (!adminUnlocked) return;
       if (!confirm("ഡെമോ ഡാറ്റയിലേക്ക് റീസെറ്റ് ചെയ്യണോ?")) return;
       db = structuredClone(DEFAULT_DATA);
       saveData();
